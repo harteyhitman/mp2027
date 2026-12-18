@@ -1,26 +1,200 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+
+  --color-ink: #0f172a;
+  --color-navy: #0b1f3a;
+  --color-navy-800: #102a52;
+  --color-blue: #0f52ba;
+  --color-blue-600: #1558c9;
+  --color-blue-50: #eef5ff;
+  --color-gold: #f4b942;
+  --color-mint: #0f766e;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: var(--color-ink);
+}
+
+::selection {
+  background: rgba(15, 82, 186, 0.16);
+  color: #0b1f3a;
+}
+
+.tone-blue {
+  background: linear-gradient(135deg, #0f52ba 0%, #164ea6 55%, #0b1f3a 100%);
+}
+.tone-green {
+  background: linear-gradient(135deg, #0f766e 0%, #115e59 55%, #042f2e 100%);
+}
+.tone-amber {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 55%, #451a03 100%);
+}
+.tone-violet {
+  background: linear-gradient(135deg, #6d28d9 0%, #5b21b6 55%, #2e1065 100%);
+}
+.tone-rose {
+  background: linear-gradient(135deg, #be185d 0%, #9d174d 55%, #500724 100%);
+}
+.tone-navy {
+  background: linear-gradient(135deg, #0b1f3a 0%, #173a73 55%, #0f52ba 100%);
+}
+
+.pattern-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.pattern-grid-light {
+  background-image:
+    linear-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@keyframes testimonial-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.testimonial-track {
+  animation: testimonial-scroll 36s linear infinite;
+}
+
+.testimonial-track.paused {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .testimonial-track {
+    animation: none;
+  }
+}
+
+/* Dark mode surface and text remapping */
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background: #0b1220;
+  color: #e2e8f0;
+}
+
+html.dark .bg-white {
+  background-color: #111a2e;
+}
+
+html.dark .bg-slate-50 {
+  background-color: #0d1526;
+}
+
+html.dark .bg-slate-100 {
+  background-color: #1b2740;
+}
+
+html.dark .border-slate-200 {
+  border-color: #22304d;
+}
+
+html.dark .border-slate-300 {
+  border-color: #2c3d5e;
+}
+
+html.dark .text-navy {
+  color: #eef2f9;
+}
+
+html.dark .text-ink {
+  color: #e2e8f0;
+}
+
+html.dark .text-slate-700 {
+  color: #dbe4f0;
+}
+
+html.dark .text-slate-600 {
+  color: #b9c6d8;
+}
+
+html.dark .text-slate-500 {
+  color: #8fa0ba;
+}
+
+html.dark .text-blue {
+  color: #8fb0f5;
+}
+
+html.dark .bg-blue {
+  background-color: #2a5fd0;
+}
+
+html.dark .bg-blue-50 {
+  background-color: rgba(47, 107, 223, 0.16);
+}
+
+html.dark .text-blue-900 {
+  color: #dbe7ff;
+}
+
+html.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+
+html.dark .text-emerald-700 {
+  color: #6ee7b7;
+}
+
+html.dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.14);
+}
+
+html.dark .text-amber-700 {
+  color: #fcd34d;
+}
+
+html.dark .bg-gold.text-navy,
+html.dark .bg-gold .text-navy {
+  color: #0b1f3a;
+}
+
+html.dark input,
+html.dark textarea,
+html.dark select {
+  color-scheme: dark;
+}
+
+html.dark .bg-red-50 {
+  background-color: rgba(239, 68, 68, 0.14);
+}
+
+html.dark .text-red-700 {
+  color: #fca5a5;
+}
+
+html.dark .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+html.dark .text-emerald-900 {
+  color: #d1fae5;
 }

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Change management illustration">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#be185d"/>
+      <stop offset="0.55" stop-color="#9d174d"/>
+      <stop offset="1" stop-color="#500724"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.25" cy="0.15" r="0.7">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect width="1200" height="675" fill="url(#glow)"/>
+
+  <!-- ground -->
+  <line x1="120" y1="560" x2="1080" y2="560" stroke="#ffffff" stroke-opacity="0.35" stroke-width="4"/>
+
+  <!-- ascending arrow -->
+  <path d="M200 520 L 620 300 L 620 240" fill="none" stroke="#f4b942" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M560 300 L620 240 L680 300" fill="none" stroke="#f4b942" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- people circles along the path -->
+  <g>
+    <circle cx="240" cy="500" r="34" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-opacity="0.5" stroke-width="3"/>
+    <circle cx="360" cy="450" r="34" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-opacity="0.5" stroke-width="3"/>
+    <circle cx="480" cy="395" r="38" fill="#f4b942"/>
+    <circle cx="600" cy="340" r="34" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-opacity="0.5" stroke-width="3"/>
+    <circle cx="700" cy="285" r="34" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-opacity="0.5" stroke-width="3"/>
+  </g>
+  <g fill="#9d174d">
+    <circle cx="240" cy="492" r="10"/><path d="M216 528c0-16 10-26 24-26s24 10 24 26"/>
+    <circle cx="360" cy="442" r="10"/><path d="M336 478c0-16 10-26 24-26s24 10 24 26"/>
+    <circle cx="600" cy="332" r="10"/><path d="M576 368c0-16 10-26 24-26s24 10 24 26"/>
+    <circle cx="700" cy="277" r="10"/><path d="M676 313c0-16 10-26 24-26s24 10 24 26"/>
+  </g>
+  <circle cx="480" cy="386" r="12" fill="#500724"/>
+  <path d="M462 420c0-18 8-30 18-30s18 12 18 30" fill="#500724"/>
+</svg>

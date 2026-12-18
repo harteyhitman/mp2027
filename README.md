@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mentor Partners
 
-## Getting Started
+Fullstack Next.js application for Mentor Partners — practical technology and digital skills training (Warrington, UK). Includes the public marketing site, programme/masterclass catalogue, enquiry and enrolment flows, Stripe checkout, a native LMS, and an admin CMS.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router) + React 19 + Tailwind CSS 4
+- PostgreSQL via Prisma 7 (`pg` driver adapter)
+- Stripe Checkout + webhooks for payments
+- Vitest for unit tests
+
+## Getting started
 
 ```bash
+npm install
+cp .env.example .env   # then fill in values
+npm run db:migrate     # apply Prisma migrations
+npm run db:seed        # seed demo content and test accounts
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Postgres connection string |
+| `APP_URL` / `NEXT_PUBLIC_APP_URL` | Canonical app URL (used for Stripe redirects, sitemap, emails) |
+| `STRIPE_SECRET_KEY` | Stripe secret key (`sk_test_...` / `sk_live_...`) |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret for `/api/stripe/webhook` |
 
-## Learn More
+Without Stripe keys, checkout returns a "payments not configured" message and admin manual payments remain available.
 
-To learn more about Next.js, take a look at the following resources:
+### Stripe webhook
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+stripe listen --forward-to localhost:3000/api/stripe/webhook
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Use the printed `whsec_...` as `STRIPE_WEBHOOK_SECRET`. In production, add an endpoint in the Stripe dashboard for `checkout.session.completed` and `checkout.session.async_payment_failed` (or `payment_intent.payment_failed`).
 
-## Deploy on Vercel
+### Test accounts (after seeding)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Learner: `learner@mentorpartners.test` / `Learner123!`
+- Admin: `admin@mentorpartners.test` / `Admin123!`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Scripts
+
+```bash
+npm run dev        # dev server
+npm run build      # production build
+npm run start      # serve production build
+npm run lint       # eslint
+npm run typecheck  # tsc --noEmit
+npm test           # vitest
+npm run db:migrate # prisma migrate dev
+npm run db:seed    # seed database
+npm run db:studio  # prisma studio
+```
+
+## Deploying to Vercel
+
+1. Push the repo and import it in Vercel (framework preset: Next.js is auto-detected).
+2. Add the environment variables above in Project Settings → Environment Variables.
+3. Point `DATABASE_URL` at a managed Postgres (Neon, Supabase, Vercel Postgres, RDS).
+4. Run `npx prisma migrate deploy` against the production database (e.g. `vercel env pull` locally, or a CI step), then `npm run db:seed` if you want demo content.
+5. Configure the Stripe webhook endpoint and set `STRIPE_WEBHOOK_SECRET`.
+
+## Project layout
+
+- `src/app` — routes (public pages, `/lms`, `/admin`, `/checkout`, `/api`)
+- `src/components` — UI components and client forms
+- `src/lib` — auth, prisma client, stripe helpers, LMS/payment fulfilment, rate limiting
+- `prisma` — schema, migrations, seed

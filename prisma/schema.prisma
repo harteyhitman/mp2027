@@ -1,0 +1,334 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Programme {
+  id             String          @id @default(cuid())
+  slug           String          @unique
+  title          String
+  category       String
+  level          String
+  duration       String
+  format         String
+  summary        String
+  overview       String
+  audience       String
+  objectives     Json
+  modules        Json
+  skills         Json
+  deliverables   Json
+  schedule       String
+  priceLabel     String
+  priceAmount    Int             @default(0)
+  currency       String          @default("GBP")
+  imageTone      String          @default("blue")
+  imageUrl       String?
+  featured       Boolean         @default(false)
+  status         String          @default("published")
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  enrollments    Enrollment[]
+  masterclasses  Masterclass[]
+  courseModules  CourseModule[]
+  assignments    Assignment[]
+}
+
+model CourseModule {
+  id              String   @id @default(cuid())
+  programmeId     String
+  programme       Programme @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+  title           String
+  summary         String   @default("")
+  content         String   @default("")
+  videoUrl        String?
+  resourceUrl     String?
+  durationMinutes Int      @default(0)
+  order           Int      @default(0)
+  published       Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([programmeId, order])
+}
+
+model Masterclass {
+  id            String       @id @default(cuid())
+  slug          String       @unique
+  title         String
+  category      String
+  level         String
+  summary       String
+  description   String
+  facilitatorId String?
+  facilitator   Facilitator? @relation(fields: [facilitatorId], references: [id])
+  programmeId   String?
+  programme     Programme?   @relation(fields: [programmeId], references: [id])
+  dateLabel     String
+  timeLabel     String
+  duration      String
+  format        String
+  priceLabel    String
+  priceAmount   Int          @default(0)
+  currency      String       @default("GBP")
+  imageUrl      String?
+  status        String       @default("open")
+  featured      Boolean      @default(false)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  enrollments   Enrollment[]
+}
+
+model Facilitator {
+  id            String        @id @default(cuid())
+  slug          String        @unique
+  name          String
+  initials      String
+  title         String
+  organization  String
+  bio           String
+  expertise     Json
+  programmes    Json
+  photoTone     String        @default("navy")
+  photoUrl      String?
+  featured      Boolean       @default(false)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  masterclasses Masterclass[]
+}
+
+model LearningPath {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  summary     String
+  audience    String
+  duration    String
+  level       String
+  outcomes    Json
+  competencies Json
+  stages      Json
+  featured    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Resource {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  type        String
+  category    String
+  excerpt     String
+  content     String
+  fileUrl     String?
+  publishedAt DateTime @default(now())
+  featured    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model EventItem {
+  id          String   @id @default(cuid())
+  title       String
+  type        String
+  dateLabel   String
+  location    String
+  description String
+  ctaLabel    String   @default("Register interest")
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Testimonial {
+  id          String   @id @default(cuid())
+  name        String
+  role        String
+  programme   String
+  quote       String
+  outcome     String
+  initials    String
+  photoUrl    String?
+  featured    Boolean  @default(true)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SuccessStory {
+  id          String   @id @default(cuid())
+  name        String
+  role        String
+  programme   String
+  quote       String
+  outcome     String
+  challenge   String
+  result      String
+  initials    String
+  photoUrl    String?
+  featured    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model User {
+  id                String                @id @default(cuid())
+  email             String                @unique
+  passwordHash      String
+  name              String
+  role              String                @default("learner")
+  phone             String                @default("")
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+  sessions          Session[]
+  enrollments       Enrollment[]
+  progress          Progress[]
+  assignmentSubmissions AssignmentSubmission[]
+  certificates      Certificate[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Enrollment {
+  id                     String      @id @default(cuid())
+  reference              String      @unique
+  kind                   String      @default("programme")
+  programmeId            String?
+  programme              Programme?  @relation(fields: [programmeId], references: [id])
+  masterclassId          String?
+  masterclass            Masterclass? @relation(fields: [masterclassId], references: [id])
+  userId                 String?
+  user                   User?       @relation(fields: [userId], references: [id])
+  learnerName            String
+  email                  String
+  phone                  String
+  cohort                 String
+  amount                 Int
+  currency               String      @default("GBP")
+  status                 String      @default("pending_payment")
+  stripeCheckoutSessionId String?    @unique
+  paidAt                 DateTime?
+  accessActivatedAt      DateTime?
+  createdAt              DateTime    @default(now())
+  updatedAt              DateTime    @updatedAt
+  payments               Payment[]
+  progress               Progress[]
+  assignmentSubmissions  AssignmentSubmission[]
+  certificate            Certificate?
+}
+
+model Payment {
+  id               String     @id @default(cuid())
+  reference        String     @unique
+  enrollmentId     String
+  enrollment       Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  amount           Int
+  currency         String     @default("GBP")
+  method           String     @default("card")
+  provider         String     @default("manual")
+  providerPaymentId String?
+  checkoutSessionId String?
+  receiptUrl        String?
+  status            String     @default("pending")
+  failureReason     String?
+  paidAt            DateTime?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+}
+
+model Enquiry {
+  id         String   @id @default(cuid())
+  type       String
+  name       String
+  email      String
+  phone      String   @default("")
+  company    String   @default("")
+  teamSize   String   @default("")
+  interest   String   @default("")
+  message    String
+  status     String   @default("new")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Announcement {
+  id          String   @id @default(cuid())
+  title       String
+  body        String
+  published   Boolean  @default(true)
+  publishedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Assignment {
+  id          String   @id @default(cuid())
+  programmeId String?
+  programme   Programme? @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+  title       String
+  programmeName String  @default("")
+  description String
+  dueDate     String
+  status      String   @default("published")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  submissions AssignmentSubmission[]
+}
+
+model AssignmentSubmission {
+  id             String     @id @default(cuid())
+  assignmentId   String
+  assignment     Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  enrollmentId   String
+  enrollment     Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  submissionText String
+  attachmentUrl  String?
+  status         String     @default("submitted")
+  score          Int?
+  feedback       String?
+  submittedAt    DateTime   @default(now())
+  reviewedAt     DateTime?
+
+  @@unique([assignmentId, enrollmentId])
+}
+
+model Progress {
+  id                 String     @id @default(cuid())
+  userId             String
+  user               User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  enrollmentId       String
+  enrollment         Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  completedModules   Int        @default(0)
+  totalModules       Int        @default(0)
+  completedModuleIds Json?
+  score              Int        @default(0)
+  lastActivityAt     DateTime   @default(now())
+  completedAt        DateTime?
+  updatedAt          DateTime   @updatedAt
+}
+
+model Certificate {
+  id             String     @id @default(cuid())
+  reference      String     @unique
+  enrollmentId   String     @unique
+  enrollment     Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  learnerName    String
+  programmeTitle String
+  issuedAt       DateTime   @default(now())
+}
