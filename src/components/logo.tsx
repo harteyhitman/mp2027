@@ -10,7 +10,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
           <span className="font-display text-lg font-extrabold tracking-tight text-navy">
             Mentor <span className="text-blue">Partners</span>
           </span>
-          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">The upskilling marketplace</span>
+          <span className="text-[8px] font-semibold uppercase tracking-[0.18em] text-slate-500">The upskilling marketplace</span>
         </span>
       )}
     </Link>
