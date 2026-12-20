@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { Testimonial } from "@/generated/prisma/client";
 
+const SPEED_PX_PER_SECOND = 22;
+
 export function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
@@ -13,12 +15,19 @@ export function TestimonialCarousel({ testimonials }: { testimonials: Testimonia
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const viewport = viewportRef.current;
     if (!viewport) return;
-    const timer = window.setInterval(() => {
+
+    let frame = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const delta = (now - last) / 1000;
+      last = now;
       const half = viewport.scrollWidth / 2;
-      viewport.scrollLeft += 0.6;
+      viewport.scrollLeft += SPEED_PX_PER_SECOND * delta;
       if (viewport.scrollLeft >= half) viewport.scrollLeft -= half;
-    }, 30);
-    return () => window.clearInterval(timer);
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
   }, [paused, testimonials.length]);
 
   function scroll(direction: number) {
@@ -34,7 +43,10 @@ export function TestimonialCarousel({ testimonials }: { testimonials: Testimonia
           {paused ? "Play" : "Pause"}
         </button>
       </div>
-      <div ref={viewportRef} className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div
+        ref={viewportRef}
+        className={`flex gap-5 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${paused ? "snap-x snap-mandatory cursor-grab active:cursor-grabbing" : "snap-none"}`}
+      >
         {items.map((testimonial, index) => (
           <figure key={`${testimonial.id}-${index}`} className="w-[86%] shrink-0 snap-start rounded-3xl border border-white/10 bg-white/10 p-6 backdrop-blur sm:w-[420px]">
             <div className="flex items-center gap-4">
